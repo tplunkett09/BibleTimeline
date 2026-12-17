@@ -86,6 +86,11 @@ body{padding-bottom:96px}
 .js .e0.dn::before{bottom:calc(100% + 35px)}
 .js .e.off{width:0;padding-left:0;padding-right:0;margin-left:0;margin-right:0;border-left-width:0;border-right-width:0;opacity:0;overflow:hidden;pointer-events:none}
 .js .e.fade{opacity:0;pointer-events:none}
+@keyframes popIn{0%{opacity:0;scale:.55}55%{opacity:1;scale:1.06}80%{scale:.98}100%{opacity:1;scale:1}}
+@keyframes popOut{0%{opacity:1;scale:1}100%{opacity:0;scale:.55}}
+.js .e.pop-in{animation:popIn .6s cubic-bezier(.2,.8,.2,1) both}
+.js .e.pop-out{animation:popOut .32s ease-in both;pointer-events:none}
+@media (prefers-reduced-motion: reduce){.js .e.pop-in,.js .e.pop-out{animation-duration:.01s}}
 .ready .e.fade,.ready .e.fade-in{transition:transform .55s var(--ease),margin .55s var(--ease),width .55s var(--ease),padding .55s var(--ease),border-width .55s var(--ease),opacity .32s ease}
 .e.flash{background:var(--hi);box-shadow:0 0 0 3px var(--gold),0 10px 28px rgba(0,0,0,.22)}
 .ch{flex:0 0 0;width:0;align-self:center;display:flex;justify-content:center;white-space:nowrap;font:700 10px/1 system-ui,-apple-system,sans-serif;color:var(--muted);transform:translateY(13px);text-shadow:0 0 4px var(--bg),0 0 4px var(--bg),0 0 4px var(--bg)}
@@ -571,12 +576,16 @@ function setLevel(n,ax){n=Math.max(1,Math.min(4,n));if(n===level)return false;
  var best=null,bd=1e9;(stay.length?stay:shown).forEach(function(e){var d=Math.abs(center(e)-ax);if(d<bd){bd=d;best=e}});
  function open(){var x0=best?center(best):0;
   entering.forEach(function(e){e.classList.add('fade')});
-  layout();leaving.forEach(function(e){e.classList.remove('fade')});
+  layout();leaving.forEach(function(e){e.classList.remove('pop-out')});
   cancelAnimationFrame(za);var t0=performance.now();
   (function loop(t){if(best)track.scrollLeft+=center(best)-x0;if(t-t0<800)za=requestAnimationFrame(loop);else buildMini()})(t0);
-  if(entering.length)later(function(){entering.forEach(function(e){e.classList.remove('fade')})},560)}
- // fade out what is leaving first, then move the rest and fade in what is new
- if(leaving.length){leaving.forEach(function(e){e.classList.add('fade')});later(open,330)}else open();
+  if(entering.length)later(function(){
+   // pop new events in one by one, starting nearest the middle of the screen
+   var m=mid();entering.sort(function(a,b){return Math.abs(center(a)-m)-Math.abs(center(b)-m)});
+   entering.forEach(function(e,i){e.style.animationDelay=Math.min(i,14)*45+'ms';e.classList.remove('fade');e.classList.add('pop-in')});
+   setTimeout(function(){entering.forEach(function(e){if(!e.classList.contains('off'))e.classList.remove('pop-in');e.style.animationDelay=''})},1400)},420)}
+ // shrink and fade out what is leaving first, then move the rest and pop in what is new
+ if(leaving.length){leaving.forEach(function(e){e.classList.remove('pop-in');e.classList.add('pop-out')});later(open,340)}else open();
  return true}
 var pending=null;
 function later(f,ms){var p={f:function(){if(pending===p)pending=null;f()}};p.t=setTimeout(p.f,ms);pending=p}
