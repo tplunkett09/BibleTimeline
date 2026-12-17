@@ -707,6 +707,16 @@ body{padding-bottom:96px}
 
 <div class="end">End of Exodus. Leviticus continues the story.</div>
 </main>
+<style>
+.spans{display:none;position:relative;height:calc(var(--lanes,3)*20px + 6px);margin-top:2px;overflow:hidden;font-family:system-ui,-apple-system,sans-serif}
+.js .spans{display:block}
+.spin{position:absolute;left:0;top:3px;bottom:0;will-change:transform}
+.sp{position:absolute;height:16px;border-radius:8px;background:color-mix(in srgb,var(--era) 26%,var(--bg));border:1px solid color-mix(in srgb,var(--era) 75%,transparent);cursor:pointer;overflow:hidden;padding:0;-webkit-tap-highlight-color:transparent}
+.sp.more{border-right-style:dashed;border-radius:8px 2px 2px 8px}
+.sp span{position:absolute;left:0;top:0;line-height:14px;padding:0 7px;font-size:11px;font-weight:600;color:var(--ink);white-space:nowrap;will-change:transform}
+.sp:hover,.sp:focus-visible{background:color-mix(in srgb,var(--era) 45%,var(--bg));outline:none}
+</style>
+<div class="spans" id="spans" aria-label="Long periods"><div class="spin" id="spin"></div></div>
 <div class="minibox"><div class="mini" id="mini" aria-label="Overview of the timeline: tap to jump"><div class="win" id="win"></div></div></div>
 <div class="zbar" role="group" aria-label="Zoom"><button id="zout" aria-label="Zoom out">−</button><div class="zl"><b id="zname">Major events</b><small id="zcount"></small><div class="dots"><i></i><i></i><i></i><i></i></div></div><button id="zin" aria-label="Zoom in">+</button></div>
 <style>
@@ -925,11 +935,40 @@ track.addEventListener('click',function(e){var c=e.target.closest('.e');if(!c||c
  sheetc.lastChild.removeAttribute('style');sheet.style.setProperty('--era',getComputedStyle(c).getPropertyValue('--era'));sheet.classList.add('show');e.stopPropagation()});
 document.addEventListener('click',function(e){if(!e.target.closest('#sheet')&&!e.target.closest('.e'))closeSheet()});
 track.addEventListener('scroll',function(){if(sheet.classList.contains('show')&&!sheet.dataset.hold)closeSheet()},{passive:true});
+
+// long periods
+var SP=[["In the beginning", "Day 7: God rests", "Creation week", "4004 BC", "Six days of creation and a seventh day of rest.", "Gen 1:1–2:3"], ["Man formed from dust", "Adam dies", "Adam's life", "4004–3074 BC", "930 years, from his creation to his death.", "Gen 2–5"], ["120 years", "The Flood begins", "120 years of warning", "About 2468–2348 BC", "God sets a limit of 120 years before the Flood, while Noah builds the ark.", "Gen 6:3–7:10"], ["The Flood begins", "Leaving the ark", "The Flood year", "2348–2347 BC", "Noah's family is in the ark about a year and ten days. The waters prevail 150 days.", "Gen 7:11–8:14"], ["The call of Abram", "Isaac born", "Waiting for the promised son", "1921–1896 BC", "25 years from God's promise to Abram until Isaac is born.", "Gen 12–21"], ["Abram leaves Haran", "Abraham dies", "Abraham's life in Canaan", "1921–1821 BC", "100 years living as a sojourner in the promised land.", "Gen 12:4–25:8"], ["Jacob meets Rachel", "The covenant at Mizpah", "Jacob serves Laban", "1759–1739 BC", "20 years: 14 for Leah and Rachel, 6 for flocks.", "Gen 29–31"], ["Joseph sold into slavery", "Joseph made ruler of Egypt", "Joseph a slave and prisoner", "1728–1715 BC", "13 years, from age 17 to 30.", "Gen 37–41"], ["Joseph made ruler of Egypt", "The famine begins", "Seven years of plenty", "1715–1708 BC", "Joseph stores grain in every city.", "Gen 41:47–53"], ["The famine begins", "Joseph's famine policy", "Seven years of famine", "1708–1701 BC", "Famine over all the earth. Jacob's family moves to Egypt in its second year.", "Gen 41:54–47:26"], ["Jacob reunited with Joseph", "The Exodus begins", "Israel in Egypt", "1706–1491 BC", "215 years in Egypt. The 430 years of Exodus 12:40 are counted from God's promise to Abraham.", "Gen 46–Ex 12"], ["A new king enslaves Israel", "The Exodus begins", "Slavery in Egypt", "About 1577–1491 BC", "Hard labor under Pharaohs who did not know Joseph.", "Ex 1–12"], ["Pharaoh's daughter adopts Moses", "Moses flees to Midian", "Moses in Pharaoh's house", "1571–1531 BC", "40 years raised as an Egyptian prince.", "Ex 2; Acts 7:21–23"], ["Moses flees to Midian", "The burning bush", "Moses in Midian", "1531–1491 BC", "40 years as a shepherd for Jethro.", "Ex 2–3; Acts 7:30"], ["Plague 1: The Nile turns to blood", "Plague 10: Death of the firstborn", "The ten plagues", "1491 BC", "God's judgments on Egypt over several months.", "Ex 7–12"], ["The Exodus begins", "Israel camps at Sinai", "Journey to Sinai", "1491 BC", "About three months from Rameses to Mount Sinai.", "Ex 12:37–19:1"], ["Manna and quail", "END", "Manna each morning", "1491–1451 BC", "Israel eats manna for 40 years, until they reach Canaan (Joshua 5).", "Ex 16:35"], ["Israel camps at Sinai", "END", "Israel at Mount Sinai", "1491–1490 BC", "About eleven months camped at Sinai. The story continues in Leviticus and Numbers.", "Ex 19–Num 10"], ["Moses on the mountain 40 days", "The tablets broken", "Moses' first 40 days on Sinai", "1491 BC", "40 days and nights in the cloud receiving the law and the tabernacle plans.", "Ex 24:18"], ["New tablets and God's name proclaimed", "Moses' shining face", "Moses' second 40 days", "1491 BC", "Another 40 days on the mountain for the new tablets.", "Ex 34:28"], ["The people's willing gifts", "The tabernacle set up", "Building the tabernacle", "1491–1490 BC", "The craftsmen make everything as the LORD commanded.", "Ex 35–40"]];
+var spans=document.getElementById('spans'),spin=document.getElementById('spin'),spEls=[];
+(function(){var byT={};evs.forEach(function(e){var h=e.querySelector('h3').textContent;if(tier(e)>0||!byT[h])byT[h]=e});
+ var endEl=track.querySelector('.end'),idx=function(el){return items.indexOf(el)},lanes=[];
+ SP.forEach(function(s){var a=byT[s[0]],b=s[1]==='END'?endEl:byT[s[1]];if(!a||!b)return;
+  var ia=idx(a),ib=idx(b),l=0;while(lanes[l]!=null&&lanes[l]>ia)l++;lanes[l]=ib;
+  var el=document.createElement('button');el.className='sp'+(s[1]==='END'?' more':'');el.type='button';
+  el.style.top=(l*20)+'px';el.style.setProperty('--era',getComputedStyle(a).getPropertyValue('--era'));
+  el.title=s[2]+' · '+s[3];el.setAttribute('aria-label',s[2]+', '+s[3]);
+  var lab=document.createElement('span');lab.textContent=s[2]+' · '+s[3];el.appendChild(lab);spin.appendChild(el);
+  spEls.push({el:el,lab:lab,a:a,b:b,end:s[1]==='END',s:s,x:0,w:0,lw:0});
+  el.addEventListener('click',function(ev){ev.stopPropagation();sheetc.innerHTML='';
+   [['p','d',s[3]],['h3','',s[2]],['p','r','Period · '+s[5]],['p','',s[4]]].forEach(function(q){var n=document.createElement(q[0]);if(q[1])n.className=q[1];n.textContent=q[2];sheetc.appendChild(n)});
+   sheet.style.setProperty('--era',el.style.getPropertyValue('--era'));sheet.classList.add('show')})});
+ spans.style.setProperty('--lanes',Math.max(1,lanes.length))})();
+function cx(e,isEnd){return isEnd?e.offsetLeft+e.offsetWidth:e.offsetLeft+e.offsetWidth/2}
+function placeSpans(){spin.style.width=track.scrollWidth+'px';
+ spEls.forEach(function(o){var x=cx(o.a),r=cx(o.b,o.end),w=Math.max(8,r-x);o.x=x;o.w=w;o.el.style.left=x+'px';o.el.style.width=w+'px';o.lw=o.lab.offsetWidth;o.lab.style.visibility=w<30?'hidden':''});
+ scrollSpans()}
+function scrollSpans(){var sl=track.scrollLeft;spin.style.transform='translateX('+(-sl)+'px)';
+ spEls.forEach(function(o){var off=Math.max(0,Math.min(sl+10-o.x,o.w-o.lw));o.lab.style.transform='translateX('+off+'px)'})}
+var spr=0;track.addEventListener('scroll',function(){if(spr)return;spr=requestAnimationFrame(function(){spr=0;scrollSpans()})},{passive:true});
+var spUntil=0,spLoop=0;function kickSpans(ms){spUntil=Math.max(spUntil,performance.now()+(ms||1600));if(spLoop)return;
+ (function f(){placeSpans();if(performance.now()<spUntil)spLoop=requestAnimationFrame(f);else spLoop=0})()}
+new MutationObserver(function(){kickSpans()}).observe(track,{attributes:true,attributeFilter:['class'],subtree:true});
+window.addEventListener('resize',function(){kickSpans(400)});
+placeSpans();setTimeout(placeSpans,600);
 var fitW=0;
 function fit(){var w=innerWidth;if(w===fitW&&track.style.height)return;fitW=w;
  if(w>600){track.style.height='';track.classList.remove('short');return}
  var top=track.getBoundingClientRect().top+scrollY;
- var h=Math.round(Math.max(360,Math.min(620,innerHeight-top-108)));
+ var h=Math.round(Math.max(360,Math.min(620,innerHeight-top-108-spans.offsetHeight)));
  track.style.height=h+'px';track.classList.toggle('short',h<430);buildMini()}
 fit();window.addEventListener('resize',fit);window.addEventListener('orientationchange',function(){fitW=0;setTimeout(fit,300)});
 })();
