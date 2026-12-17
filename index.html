@@ -856,7 +856,17 @@ var spans=document.getElementById('spans'),spin=document.getElementById('spin'),
    [['p','d',s[3]],['h3','',s[2]],['p','r','Period · '+s[5]],['p','',s[4]]].forEach(function(q){var n=document.createElement(q[0]);if(q[1])n.className=q[1];n.textContent=q[2];sheetc.appendChild(n)});
    sheet.style.setProperty('--era',el.style.getPropertyValue('--era'));sheet.classList.add('show')})});
  spans.style.setProperty('--lanes',Math.max(1,lanes.length))})();
-function cx(e,isEnd){return isEnd?e.offsetLeft+e.offsetWidth:e.offsetLeft+e.offsetWidth/2}
+function eyr(e){var m=(e.querySelector('.d')||{}).textContent;m=m&&m.match(/\d{4}/);return m?+m[0]:null}
+function shown(e){return !e.classList.contains('off')}
+function cx0(e,isEnd){return isEnd?e.offsetLeft+e.offsetWidth:e.offsetLeft+e.offsetWidth/2}
+function cx(e,isEnd){if(isEnd||shown(e))return cx0(e,isEnd);
+ var i=evs.indexOf(e),y=eyr(e),best=null,bd=1e9;
+ for(var j=0;j<evs.length;j++){var o=evs[j];if(!shown(o)||eyr(o)!==y)continue;var d=Math.abs(j-i);if(d<bd){bd=d;best=o}}
+ if(best)return cx0(best);
+ var p=null,n=null;for(j=i-1;j>=0;j--)if(shown(evs[j])&&eyr(evs[j])!=null){p=evs[j];break}
+ for(j=i+1;j<evs.length;j++)if(shown(evs[j])&&eyr(evs[j])!=null){n=evs[j];break}
+ if(p&&n){var yp=eyr(p),yn=eyr(n),t=yp===yn?.5:(yp-y)/(yp-yn);t=Math.max(0,Math.min(1,t));return cx0(p)+(cx0(n)-cx0(p))*t}
+ return cx0(p||n||e)}
 function placeSpans(){spin.style.width=track.scrollWidth+'px';
  spEls.forEach(function(o){var x=cx(o.a),r=cx(o.b,o.end),w=Math.max(8,r-x);o.x=x;o.w=w;o.el.style.left=x+'px';o.el.style.width=w+'px';o.lw=o.lab.offsetWidth;o.lab.style.visibility=w<30?'hidden':''});
  scrollSpans()}
