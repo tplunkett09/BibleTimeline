@@ -1795,7 +1795,7 @@ body{padding-bottom:96px}
 <div class="end">End of Revelation.</div>
 </main>
 <style>
-.spans{display:none;position:relative;height:calc(var(--lanes,3)*20px + 6px);margin-top:2px;overflow:hidden;font-family:system-ui,-apple-system,sans-serif}
+.spans{display:none;position:relative;transition:margin-top .3s ease;height:calc(var(--lanes,3)*20px + 6px);margin-top:2px;overflow:hidden;font-family:system-ui,-apple-system,sans-serif}
 .js .spans{display:block}
 .spin{position:absolute;left:0;top:3px;bottom:0;will-change:transform}
 .sp{position:absolute;height:16px;border-radius:8px;background:color-mix(in srgb,var(--era) 26%,var(--bg));border:1px solid color-mix(in srgb,var(--era) 75%,transparent);cursor:pointer;overflow:hidden;padding:0;-webkit-tap-highlight-color:transparent}
@@ -1852,6 +1852,7 @@ body{padding-bottom:96px}
 </style>
 <section class="foot">
 <p>Tip: swipe across the timeline, and pinch it or tap + and − to zoom. The strip under the timeline shows the whole timeline; tap or drag it to jump. On a computer you can also drag with the mouse, scroll, use the arrow keys, and hold Ctrl while scrolling to zoom.</p>
+<p class="ver">Version: Dec 17, 7:27 PM</p>
 </section>
 
 <script>
@@ -2072,7 +2073,7 @@ function placeSpans(){spin.style.width=track.scrollWidth+'px';
  scrollSpans()}
 function scrollSpans(){var sl=track.scrollLeft;spin.style.transform='translateX('+(-sl)+'px)';
  spEls.forEach(function(o){var off=Math.max(0,Math.min(sl+10-o.x,o.w-o.lw));o.lab.style.transform='translateX('+off+'px)'})}
-var spr=0;track.addEventListener('scroll',function(){if(spr)return;spr=requestAnimationFrame(function(){spr=0;scrollSpans()})},{passive:true});
+var spr=0;track.addEventListener('scroll',function(){if(spr)return;spr=requestAnimationFrame(function(){spr=0;scrollSpans();if(window.__trim)window.__trim()})},{passive:true});
 var spUntil=0,spLoop=0;function kickSpans(ms){spUntil=Math.max(spUntil,performance.now()+(ms||1600));if(spLoop)return;
  (function f(){placeSpans();if(performance.now()<spUntil)spLoop=requestAnimationFrame(f);else spLoop=0})()}
 new MutationObserver(function(){kickSpans()}).observe(track,{attributes:true,attributeFilter:['class'],subtree:true});
@@ -2089,10 +2090,11 @@ function fit(force){var w=innerWidth;
  var h=Math.round(needH?Math.max(280,Math.min(avail,needH)):avail);
  if(track.style.height!==h+'px'){track.style.height=h+'px';buildMini();kickSpans(300)}
  requestAnimationFrame(trim)}
-function trim(){var tb=track.getBoundingClientRect().bottom,m=-1e9,cs=track.querySelectorAll('.e:not(.off)');
- for(var k=0;k<cs.length;k++){var r=cs[k].getBoundingClientRect();if(r.width>0&&r.bottom>m)m=r.bottom}
+function trim(){var tb=track.getBoundingClientRect().bottom,m=-1e9,cs=track.querySelectorAll('.e:not(.off)'),W=innerWidth;
+ for(var k=0;k<cs.length;k++){var r=cs[k].getBoundingClientRect();if(r.width>0&&r.right>-60&&r.left<W+60&&r.bottom>m)m=r.bottom}
  if(m<-1e8)return;var pull=Math.round(Math.max(0,tb-m)-8);
  spans.style.marginTop=pull>0?(-pull)+'px':''}
+window.__trim=trim;
 var fitT=0;function fitSoon(){clearTimeout(fitT);fitT=setTimeout(fit,620)}
 new MutationObserver(fitSoon).observe(track,{attributes:true,attributeFilter:['class'],subtree:true});
 fit();setTimeout(fit,700);window.addEventListener('load',function(){fit()});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fit()});window.addEventListener('resize',function(){fitSoon()});window.addEventListener('orientationchange',function(){fitW=0;setTimeout(fit,300)});
