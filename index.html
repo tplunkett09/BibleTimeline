@@ -1852,7 +1852,7 @@ body{padding-bottom:96px}
 </style>
 <section class="foot">
 <p>Tip: swipe across the timeline, and pinch it or tap + and − to zoom. The strip under the timeline shows the whole timeline; tap or drag it to jump. On a computer you can also drag with the mouse, scroll, use the arrow keys, and hold Ctrl while scrolling to zoom.</p>
-<p class="ver">Version: Dec 17, 7:27 PM</p>
+<p class="ver">Version: Dec 17, 7:31 PM</p>
 </section>
 
 <script>
@@ -2046,8 +2046,9 @@ var SP=[["The first missionary journey", "Paul stoned at Lystra", "Paul's first 
 var spans=document.getElementById('spans'),spin=document.getElementById('spin'),spEls=[];
 (function(){var byT={};evs.forEach(function(e){var h=e.querySelector('h3').textContent;if(tier(e)>0||!byT[h])byT[h]=e});
  var endEl=track.querySelector('.end'),idx=function(el){return items.indexOf(el)},lanes=[];
- SP.forEach(function(s){var a=byT[s[0]],b=s[1]==='END'?endEl:byT[s[1]];if(!a||!b)return;
-  var ia=idx(a),ib=idx(b),l=0;while(lanes[l]!=null&&lanes[l]>ia)l++;lanes[l]=ib;
+ var SPS=[];SP.forEach(function(s){var a=byT[s[0]],b=s[1]==='END'?endEl:byT[s[1]];if(a&&b)SPS.push({s:s,a:a,b:b,ia:idx(a),ib:idx(b)})});
+ SPS.sort(function(p,q){return p.ia-q.ia||q.ib-p.ib});
+ SPS.forEach(function(o){var s=o.s,a=o.a,b=o.b,ia=o.ia,ib=o.ib,l=0;while(lanes[l]!=null&&lanes[l]>=ia)l++;lanes[l]=ib;
   var el=document.createElement('button');el.className='sp'+(s[1]==='END'?' more':'');el.type='button';
   el.style.top=(l*20)+'px';el.style.setProperty('--era',getComputedStyle(a).getPropertyValue('--era'));
   el.title=s[2]+' · '+s[3];el.setAttribute('aria-label',s[2]+', '+s[3]);
