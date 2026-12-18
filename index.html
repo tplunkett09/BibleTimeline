@@ -2084,20 +2084,18 @@ function fit(force){var w=innerWidth;
  var top=track.getBoundingClientRect().top+scrollY,avail;
  if(w>600)avail=Math.max(440,Math.min(640,innerHeight*.62));
  else avail=Math.max(360,Math.min(620,innerHeight-top-108-spans.offsetHeight));
- if(w!==fitW){fitW=w;needH=0;track.classList.toggle('short',w<=600&&avail<430)}
- needH=Math.max(needH,cardsNeed());
+ if(w!==fitW){fitW=w;track.classList.toggle('short',w<=600&&avail<430)}
+ needH=cardsNeed();
  var h=Math.round(needH?Math.max(280,Math.min(avail,needH)):avail);
  if(track.style.height!==h+'px'){track.style.height=h+'px';buildMini();kickSpans(300)}
  requestAnimationFrame(trim)}
-var gapMin=1e9,gapW=0;
 function trim(){var tb=track.getBoundingClientRect().bottom,m=-1e9,cs=track.querySelectorAll('.e:not(.off)');
  for(var k=0;k<cs.length;k++){var r=cs[k].getBoundingClientRect();if(r.width>0&&r.bottom>m)m=r.bottom}
- if(m<-1e8)return;if(innerWidth!==gapW){gapW=innerWidth;gapMin=1e9}
- gapMin=Math.min(gapMin,Math.max(0,tb-m));var pull=Math.round(gapMin-8);
+ if(m<-1e8)return;var pull=Math.round(Math.max(0,tb-m)-8);
  spans.style.marginTop=pull>0?(-pull)+'px':''}
 var fitT=0;function fitSoon(){clearTimeout(fitT);fitT=setTimeout(fit,620)}
 new MutationObserver(fitSoon).observe(track,{attributes:true,attributeFilter:['class'],subtree:true});
-fit();setTimeout(fit,700);window.addEventListener('resize',function(){fitSoon()});window.addEventListener('orientationchange',function(){fitW=0;setTimeout(fit,300)});
+fit();setTimeout(fit,700);window.addEventListener('load',function(){fit()});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fit()});window.addEventListener('resize',function(){fitSoon()});window.addEventListener('orientationchange',function(){fitW=0;setTimeout(fit,300)});
 })();
 </script>
 </body>
