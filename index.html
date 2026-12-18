@@ -67,7 +67,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Georgia,"Iowa
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--c1:#6fb8cb;--c2:#e39a62;--c3:#b39ae0;--c4:#dcb75a;--c5:#7cc48d;--c6:#ec7f7a;--c7:#d1ad78;--c8:#7fa8e6;--c9:#d98cbd;--c10:#a8c978;--c11:#e0996b;--c12:#6cc4bc;--c13:#ea8a7a;--c14:#ada0e6;--c15:#82b6d6;--c16:#d9bb64;--c17:#c493d1;--axis:#4a3f33}}
 :root[data-theme="dark"]{--c1:#6fb8cb;--c2:#e39a62;--c3:#b39ae0;--c4:#dcb75a;--c5:#7cc48d;--c6:#ec7f7a;--c7:#d1ad78;--c8:#7fa8e6;--c9:#d98cbd;--c10:#a8c978;--c11:#e0996b;--c12:#6cc4bc;--c13:#ea8a7a;--c14:#ada0e6;--c15:#82b6d6;--c16:#d9bb64;--c17:#c493d1;--axis:#4a3f33}
 body{padding-bottom:96px}
-.track{position:relative;display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;height:476px;margin-top:10px;padding:0 max(16px,calc(50vw - 140px));background:linear-gradient(var(--axis),var(--axis)) 0 50%/100% 3px no-repeat local;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain;-webkit-user-select:none;user-select:none;cursor:grab;outline:none}
+.track{position:relative;display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;height:calc(476px + var(--sp,0px));margin-top:10px;padding:0 max(16px,calc(50vw - 140px));background:linear-gradient(var(--axis),var(--axis)) 0 50%/100% 3px no-repeat local;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain;-webkit-user-select:none;user-select:none;cursor:grab;outline:none}
 .track::-webkit-scrollbar{display:none}
 .track.dragging{cursor:grabbing}
 .e{--era:var(--c1);flex:0 0 auto;width:260px;margin-right:22px;position:relative;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--era);border-radius:14px;padding:12px 14px;box-shadow:0 6px 18px rgba(40,25,10,.08)}
@@ -1797,9 +1797,10 @@ body{padding-bottom:96px}
 <div class="end">End of Revelation.</div>
 </main>
 <style>
-.spans{display:none;position:relative;height:calc(var(--lanes,3)*20px + 6px);margin-top:2px;overflow:hidden;font-family:system-ui,-apple-system,sans-serif}
-.js .spans{display:block}
-.spin{position:absolute;left:0;top:3px;bottom:0;will-change:transform}
+.spans{display:none}
+.spin{position:absolute;left:0;bottom:0;height:calc(var(--lanes,3)*20px + 6px);z-index:3;pointer-events:none;font-family:system-ui,-apple-system,sans-serif}
+.spin .sp{pointer-events:auto}
+.js .track{--sp:calc(var(--lanes,3)*20px + 6px);padding-bottom:var(--sp);background-position:0 calc(50% - var(--sp) / 2)}
 .sp{position:absolute;height:16px;border-radius:8px;background:color-mix(in srgb,var(--era) 26%,var(--bg));border:1px solid color-mix(in srgb,var(--era) 75%,transparent);cursor:pointer;overflow:hidden;padding:0;-webkit-tap-highlight-color:transparent}
 .sp.more{border-right-style:dashed;border-radius:8px 2px 2px 8px}
 .sp span{position:absolute;left:0;top:0;line-height:14px;padding:0 7px;font-size:11px;font-weight:600;color:var(--ink);white-space:nowrap;will-change:transform}
@@ -1824,7 +1825,7 @@ body{padding-bottom:96px}
 .jb{padding:0 10px}
 .srch{left:12px;right:12px;top:10px}
 .jp{left:8px;right:8px;top:52px}
-.track{margin-top:6px;height:440px;padding:0 max(12px,calc(50vw - 116px))}
+.track{margin-top:6px;height:calc(440px + var(--sp,0px));padding:0 max(12px,calc(50vw - 116px))}
 .e{width:232px;margin-right:14px;padding:10px 12px;border-radius:12px}
 .e>*{width:206px}
 .e h3{font-size:15px}.e1 h3{font-size:16px}.e0 h3{font-size:17px}
@@ -1854,7 +1855,7 @@ body{padding-bottom:96px}
 </style>
 <section class="foot">
 <p>Tip: swipe across the timeline, and pinch it or tap + and − to zoom. The strip under the timeline shows the whole timeline; tap or drag it to jump. On a computer you can also drag with the mouse, scroll, use the arrow keys, and hold Ctrl while scrolling to zoom.</p>
-<p class="ver">Version: Dec 17, 7:40 PM</p>
+<p class="ver">Version: Dec 17, 7:48 PM</p>
 </section>
 
 <script>
@@ -2059,7 +2060,7 @@ var spans=document.getElementById('spans'),spin=document.getElementById('spin'),
   el.addEventListener('click',function(ev){ev.stopPropagation();sheetc.innerHTML='';
    [['p','d',s[3]],['h3','',s[2]],['p','r','Period · '+s[5]],['p','',s[4]]].forEach(function(q){var n=document.createElement(q[0]);if(q[1])n.className=q[1];n.textContent=q[2];sheetc.appendChild(n)});
    sheet.style.setProperty('--era',el.style.getPropertyValue('--era'));sheet.classList.add('show')})});
- spans.style.setProperty('--lanes',Math.max(1,lanes.length))})();
+ track.style.setProperty('--lanes',Math.max(1,lanes.length));track.appendChild(spin)})();
 function eyr(e){var m=(e.querySelector('.d')||{}).textContent;m=m&&m.match(/\d{4}/);return m?+m[0]:null}
 function shown(e){return !e.classList.contains('off')}
 function cx0(e,isEnd){return isEnd?e.offsetLeft+e.offsetWidth:e.offsetLeft+e.offsetWidth/2}
@@ -2074,7 +2075,7 @@ function cx(e,isEnd){if(isEnd||shown(e))return cx0(e,isEnd);
 function placeSpans(){spin.style.width=track.scrollWidth+'px';
  spEls.forEach(function(o){var x=cx(o.a),r=cx(o.b,o.end),w=Math.max(8,r-x);o.x=x;o.w=w;o.el.style.left=x+'px';o.el.style.width=w+'px';o.lw=o.lab.offsetWidth;o.lab.style.visibility=w<30?'hidden':''});
  scrollSpans()}
-function scrollSpans(){var sl=track.scrollLeft;spin.style.transform='translateX('+(-sl)+'px)';
+function scrollSpans(){return;var sl=track.scrollLeft;spin.style.transform='translateX('+(-sl)+'px)';
  spEls.forEach(function(o){var off=Math.max(0,Math.min(sl+10-o.x,o.w-o.lw));o.lab.style.transform='translateX('+off+'px)'})}
 var spr=0;track.addEventListener('scroll',function(){if(spr)return;spr=requestAnimationFrame(function(){spr=0;scrollSpans()})},{passive:true});
 var spUntil=0,spLoop=0;function kickSpans(ms){spUntil=Math.max(spUntil,performance.now()+(ms||1600));if(spLoop)return;
